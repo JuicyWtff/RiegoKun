@@ -27,6 +27,9 @@ PubSubClient client(espClient);
 
 void callback(char* topic, byte* payload, unsigned int length){
   String mensaje = "";
+  int dia = timeClient.getDay();
+
+  String semana[7] = {"Domingo", "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado"};
   
   for(unsigned int i = 0; i<length; i++){
     mensaje += (char)payload[i];
@@ -50,6 +53,8 @@ void callback(char* topic, byte* payload, unsigned int length){
   //mostrar la hora después de recibir el mensaje de confirmación
   timeClient.update();
   Serial.println(timeClient.getFormattedTime());
+  Serial.print("Hoy es: ");
+  Serial.println(semana[dia]);
 }
 
 /*
