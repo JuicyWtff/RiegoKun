@@ -18,70 +18,108 @@ const char* mqtt_server = MQTT_SERVER;
 const int mqtt_port = MQTT_PORT;
 
 
-const char *topic_test = TOPIC_TEST;
+const char *topic_config = TOPIC_CONFIG;
 const char* topic_bomba_orden = TOPIC_BOMBA;
 const char* topic_estado = TOPIC_ESTADO;
 
 WiFiClient espClient;
 PubSubClient client(espClient);
 
-void callback(char* topic, byte* payload, unsigned int length){
-  String mensaje = "";
-  int dia = timeClient.getDay();
+bool dias[7] = {false};
+int inicio = -1;
+int fin = -1;
+bool status = false;
+bool riego = false;
 
-  String semana[7] = {"Domingo", "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado"};
-  
-  for(unsigned int i = 0; i<length; i++){
-    mensaje += (char)payload[i];
+void bomba(bool encender){
+  if(encender != status){
+    status = encender;
+    if(encender){
+      digitalWrite(LED_BOMBA,HIGH);
+      client.publish(TOPIC_ESTADO, "Bomba Encendida", true);
+    }else{
+      digitalWrite(LED_BOMBA,LOW);
+      client.publish(TOPIC_ESTADO, "Bomba Apagada", true);
+    }
   }
+}
 
-  JsonDocument doc;
-  DeserializationError error = deserializeJson(doc, mensaje);
-
-  if(error){
-    Serial.println("JSON no válido");
-    Serial.println(error.c_str());
+void horario_riego(){
+  if(inicio == -1 || fin == -1){
     return;
   }
 
-  const char* mensaje_r = doc["mensaje"];
-  const char* valor = doc["valor"];
+  int dia = timeClient.getDay();
+  int hora = timeClient.getHours();
+  int minutos = timeClient.getMinutes();
 
-  Serial.println(mensaje_r);
-  Serial.println(valor);
+  int minutos_actuales = (hora*60) + minutos;
 
-  //mostrar la hora después de recibir el mensaje de confirmación
-  timeClient.update();
-  Serial.println(timeClient.getFormattedTime());
-  Serial.print("Hoy es: ");
-  Serial.println(semana[dia]);
-}
+  bool dia_correcto = dias[dia];
+  bool hora_correcta = (minutos_actuales >= inicio && minutos_actuales < fin);
+  bool regar = dia_correcto && hora_correcta;
 
-/*
-void callback(char* topic, byte* payload, unsigned int length){
-  Serial.print("Mensaje recibido en [");
-  Serial.print(topic);
-  Serial.print("]: ");
-
-  String mensaje = "";
-  for (unsigned int i = 0; i < length; i++) {
-    mensaje += (char)payload[i];
-  }
-  Serial.println(mensaje);
-  mensaje.trim();
-  if (String(topic) == topic_bomba_orden) {
-    if (mensaje == "ON") {
-      Serial.println(">>> ENCENDIENDO BOMBA (LED) <<<");
-      digitalWrite(LED_BOMBA, HIGH); 
-      client.publish(topic_estado, "Bomba Encendida"); 
-    } 
-    else if (mensaje == "OFF") {
-      Serial.println(">>> APAGANDO BOMBA (LED) <<<");
-      digitalWrite(LED_BOMBA, LOW); 
-      client.publish(topic_estado, "Bomba Apagada"); 
+  if(regar){
+    if(!status){
+      bomba(true);
+    }
+    riego = true;
+  }else{
+    if(riego){
+      bomba(false);
+      riego = false;
     }
   }
-}*/
+}
+
+void callback(char*topic, byte* payload, unsigned int length){
+  String mensaje = "";
+
+  for(unsigned int i = 0; i<length; i++){
+    mensaje += (char) payload[i];
+  }
+  mensaje.trim();
+
+  String topicStr = String(topic);
+  if(topicStr == TOPIC_BOMBA){
+    if(mensaje == "ON"){
+      bomba(true);
+    }else if(mensaje == "OFF"){
+      bomba(false);
+    }
+  }else if(topicStr == TOPIC_CONFIG){
+    JsonDocument doc;
+    DeserializationError error = deserializeJson(doc, mensaje);
+
+    if(!error){
+      //nueva config
+      for(int i=0; i<7; i++){
+        dias[i] = false;
+      }
+
+      JsonArray dias_recibidos = doc["dias"];
+      for(int d: dias_recibidos){
+        if(d >= 0 && d <= 6){
+          dias[d] = true;
+        }
+      }
+
+      const char* iniStr = doc["inicio"];
+      const char* finStr = doc["fin"];
+
+      int h, m;
+      sscanf(iniStr, "%d:%d", &h,&m);
+      inicio = (h*60)+m;
+      sscanf(finStr, "%d:%d", &h,&m);
+      fin = (h*60)+m;
+
+      horario_riego();
+
+    }else{
+      Serial.println("Json error");
+    }
+  }
+}
 
 void setup_wifi(){
   delay(10);
@@ -111,7 +149,7 @@ void reconnect(){
     
     if (client.connect(clientId.c_str())) {
       Serial.println("Conectado al Broker...");
-      client.subscribe(topic_test);
+      client.subscribe(topic_config);
       client.subscribe(topic_bomba_orden);
       client.subscribe(topic_estado);
     } else {
@@ -128,11 +166,8 @@ void setup(){
   setup_wifi();
   client.setServer(mqtt_server, mqtt_port);
   client.setCallback(callback);
-  /*
   pinMode(LED_BOMBA, OUTPUT);
   digitalWrite(LED_BOMBA, LOW);
-  */
-
 }
 
 void loop(){
@@ -141,12 +176,5 @@ void loop(){
   }
   client.loop();
   timeClient.update();
-  /*
-  static unsigned long lastMsg = 0;
-  unsigned long now = millis();
-  if (now - lastMsg > 5000) {
-    lastMsg = now;
-    Serial.println("Publicando mensaje: Hola desde ESP32");
-    client.publish(topic_test, "prueba realizada con éxito");
-  }*/
+  horario_riego();
 }
