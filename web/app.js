@@ -1,5 +1,6 @@
 const clientID = "WebRiego_" + parseInt(Math.random()*10000);
 const client = new Paho.MQTT.Client(CONFIG.BROKER, CONFIG.PORT, clientID);
+let bombaEncendida = false;
 
 client.onConnectionLost = function(responseObject){
     console.log("Conexión perdida" + responseObject.errorMessage);
@@ -15,8 +16,32 @@ client.onMessageArrived = function(message){
         document.getElementById("estado").innerText = payload;
         if(payload.includes("Encendida")){
             document.getElementById("estado").style.color = "green";
+            bombaEncendida = true;
         }else{
             document.getElementById("estado").style.color = "gray";
+            bombaEncendida = false;
+        }
+    }else if(topic == CONFIG.TOPIC_CONFIG){
+        console.log("Configuración recibida" + payload);
+        try{
+            const config = JSON.parse(payload);
+            document.getElementById("hora-riego").innerText = config.inicio + " a " + config.fin;
+
+            for(let i=0; i<=6; i++){
+                let diaElement = document.getElementById("d"+i);
+                diaElement.style.fontWeight = "normal";
+                diaElement.style.color = "gray";
+            }
+
+            config.dias.forEach(dia => {
+                let diaElement = document.getElementById("d"+dia);
+                if(diaElement){
+                    diaElement.style.fontWeight = "bold";
+                    diaElement.style.color = "blue";
+                }
+            });
+        } catch(e){
+            console.error("JSON ERROR", e);
         }
     }
 };
@@ -37,6 +62,63 @@ function conectarMQTT(){
             document.getElementById("estado-wifi").innerText = "Error Conexión";
         }
     });
+}
+
+function toggleManual(){
+    let mensaje;
+    if(bombaEncendida){
+        mensaje = "OFF";
+    }else{
+        mensaje = "ON";
+    }
+
+    console.log("Riego manual activado");
+
+    let message = new Paho.MQTT.Message(mensaje);
+    message.destinationName = CONFIG.TOPIC_BOMBA;
+
+    client.send(message);
+}
+
+function editar(){
+    document.getElementById("horario-editar").style.display = "block";
+}
+
+function cancelarEdit(){
+    document.getElementById("horario-editar").style.display = "none";
+}
+
+function guardarCambios(){
+    const inicio = document.getElementById("inicio").value;
+    const fin = document.getElementById("fin").value;
+
+    const checkboxes = document.querySelectorAll('.chk-dia:checked');
+    const diasSeleccionados = [];
+
+    //lista numérica
+    checkboxes.forEach((checkbox) => {
+        diasSeleccionados.push(parseInt(checkbox.value));
+    });
+
+    if(inicio === "" || fin === "" || diasSeleccionados.length === 0){
+        alert("Datos incompletos");
+        return;
+    }
+
+    const nuevaConfig = {
+        dias: diasSeleccionados,
+        inicio: inicio,
+        fin: fin
+    };
+
+    const jsonString = JSON.stringify(nuevaConfig);
+    const message = new Paho.MQTT.Message(jsonString);
+    message.destinationName = CONFIG.TOPIC_CONFIG;
+    message.retained = true;
+    client.send(message);
+    console.log("Horario enviado:", jsonString);
+    alert("Horario guardado correctamente");
+    cancelarEdit();
 }
 
 window.onload = function(){
