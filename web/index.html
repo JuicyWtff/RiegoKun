@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RiegoKun</title>
+</head>
+<body>
+    <div id="cabecera">
+        <h1>Riego Kun</h1>
+        <span id="estado-wifi">Desconectado</span>
+    </div>
+    
+    <div id="seccion-estado">
+        <h2>ESTADO ACTUAL:</h2>
+        <h3 id="estado">Esperando...</h3>
+    </div>
+    <hr/>
+
+    <div id="horario">
+        <h2>Riego por Semana:</h2>
+        <h3 id="hora-riego">--:-- a --:--</h3>
+
+        <div id="dias">
+            <span id="d1">[Lun]</span>
+            <span id="d2">[Mar]</span>
+            <span id="d3">[Mier]</span>
+            <span id="d4">[Jue]</span>
+            <span id="d5">[Vie]</span>
+            <span id="d6">[Sáb]</span>
+            <span id="d0">[Dom]</span>
+        </div>
+        <button onclick="editar()">Establecer nuevo</button>
+    </div>
+
+    <button id="btn-manual">ACTIVAR BOMBA</button>
+
+    <div id="horario-editar">
+        <h2>Configurar Nuevo Horario</h2>
+
+        <p>selecciona los días:</p>
+        <label><input type="checkbox" class="chk-dia" value="1"> Lun</label>
+        <label><input type="checkbox" class="chk-dia" value="2"> Mar</label>
+        <label><input type="checkbox" class="chk-dia" value="3"> Mie</label>
+        <label><input type="checkbox" class="chk-dia" value="4"> Jue</label>
+        <label><input type="checkbox" class="chk-dia" value="5"> Vie</label>
+        <label><input type="checkbox" class="chk-dia" value="6"> Sab</label>
+        <label><input type="checkbox" class="chk-dia" value="0"> Dom</label>
+
+        <p>Hora Inicio:</p>
+        <input type="time" id="inicio">
+
+        <p>Hora Fin:</p>
+        <input type="time" id="fin">
+
+        <button onclick="guardarCambios()">Guardar</button>
+        <button onclick="cancelarEdit()">Cancelar</button>
+    </div>
+
+</body>
+</html>
