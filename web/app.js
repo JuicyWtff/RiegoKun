@@ -14,12 +14,20 @@ client.onMessageArrived = function(message){
 
     if(topic == CONFIG.TOPIC_ESTADO){
         document.getElementById("estado").innerText = payload;
+        const btn = document.getElementById("btn-manual");
+
         if(payload.includes("Encendida")){
             document.getElementById("estado").style.color = "green";
             bombaEncendida = true;
+
+            btn.innerText = "DESACTIVAR RIEGO";
+            btn.style.backgroundColor = "orange";
         }else{
             document.getElementById("estado").style.color = "gray";
             bombaEncendida = false;
+
+            btn.innerText = "ACTIVAR RIEGO";
+            btn.style.backgroundColor = "#00a8ff";
         }
     }else if(topic == CONFIG.TOPIC_CONFIG){
         console.log("Configuración recibida" + payload);

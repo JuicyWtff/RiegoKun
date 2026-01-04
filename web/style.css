@@ -1,0 +1,130 @@
+:root {
+    --primary: #00a8ff;    /* Azul agua */
+    --accent: #0097e6;     /* Azul más fuerte */
+    --success: #2ecc71;    /* Verde */
+    --danger: #ff4757;     /* Rojo */
+    --dark: #2f3542;       /* Gris oscuro */
+    --light: #f1f2f6;      /* Fondo suave */
+    --white: #ffffff;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--light);
+    color: var(--dark);
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+}
+
+#cabecera {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+h1 { margin: 0; font-size: 1.5rem; }
+
+#estado-wifi {
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 5px 10px;
+    background: #dfe4ea;
+    border-radius: 20px;
+}
+
+#seccion-estado, #horario, #horario-editar {
+    background: var(--white);
+    width: 100%;
+    max-width: 400px;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+    box-sizing: border-box; 
+    text-align: center;
+}
+
+h2 { font-size: 0.9rem; color: #a4b0be; text-transform: uppercase; margin-top: 0; }
+h3 { font-size: 1.8rem; margin: 10px 0; }
+
+#btn-manual {
+    width: 100%;
+    max-width: 400px;
+    padding: 15px;
+    border: none;
+    border-radius: 15px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    background-color: var(--primary);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0, 168, 255, 0.4);
+    transition: transform 0.1s, background-color 0.3s;
+    margin-bottom: 20px;
+}
+
+#btn-manual:active { transform: scale(0.98); }
+
+#dias {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+
+#dias span {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f1f2f6;
+    color: #ccc;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+button {
+    cursor: pointer;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    font-weight: bold;
+    background: #dfe4ea;
+    color: var(--dark);
+    margin: 5px;
+}
+
+button:hover { background: #ced6e0; }
+
+#horario-editar {
+    border: 2px solid var(--primary);
+    position: fixed; /* Flotando encima de todo */
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    z-index: 100;
+    display: none;
+}
+
+input[type="time"] {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 1.2rem;
+    width: 80%;
+}
+
+input[type="checkbox"] {
+    transform: scale(1.5);
+    margin: 10px;
+}
+
+hr { display: none; } 

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RiegoKun</title>
+    <link rel="stylesheet" href="style.css">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
     <script src="config.js"></script>
@@ -25,18 +26,18 @@
         <h3 id="hora-riego">--:-- a --:--</h3>
 
         <div id="dias">
-            <span id="d1">[Lun]</span>
-            <span id="d2">[Mar]</span>
-            <span id="d3">[Mier]</span>
-            <span id="d4">[Jue]</span>
-            <span id="d5">[Vie]</span>
-            <span id="d6">[Sáb]</span>
-            <span id="d0">[Dom]</span>
+            <span id="d1">Lun</span>
+            <span id="d2">Mar</span>
+            <span id="d3">Mier</span>
+            <span id="d4">Jue</span>
+            <span id="d5">Vie</span>
+            <span id="d6">Sáb</span>
+            <span id="d0">Dom</span>
         </div>
         <button onclick="editar()">Establecer nuevo</button>
     </div>
 
-    <button id="btn-manual" onclick="toggleManual()">ACTIVAR BOMBA</button>
+    <button id="btn-manual" onclick="toggleManual()">ACTIVAR/DESACTIVAR BOMBA</button>
 
     <div id="horario-editar">
         <h2>Configurar Nuevo Horario</h2>
