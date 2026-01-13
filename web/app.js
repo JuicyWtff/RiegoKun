@@ -57,6 +57,7 @@ client.onMessageArrived = function(message){
 function conectarMQTT(){
     document.getElementById("estado-wifi").innerText = "Conectando...";
     client.connect({
+        useSSL: true,
         onSuccess: function(){
             console.log("conexión exitosa al broker");
             document.getElementById("estado-wifi").innerText = "Conectado";
@@ -72,20 +73,39 @@ function conectarMQTT(){
     });
 }
 
-function toggleManual(){
-    let mensaje;
-    if(bombaEncendida){
-        mensaje = "OFF";
-    }else{
-        mensaje = "ON";
+async function toggleManual(){
+    let mensaje =  bombaEncendida ? "OFF":"ON";
+
+    const pass = prompt("Contraseña:");
+    if(!pass) return;
+
+    const btn = document.getElementById("btn-manual");
+    const textoOriginal = btn.innerText;    
+    btn.innerText = "ENVIANDO...";
+
+    try{
+        const response = await fetch('/api/control', {
+            method : 'POST',
+            headers : { 'Content-Type': 'application/json'},
+            body :  JSON.stringify({
+                accion:'TOGGLE_BOMBA',
+                payload: mensaje,
+                password:pass
+            })
+        });
+
+        if(response.ok){
+            console.log("Orden enviada correctamente");
+        }else{
+            const data = await response.json();
+            alert("Error: " + data.error);
+            btn.innerText = textoOriginal;
+        }
+    } catch(e){
+        console.error(e);
+        alert("Error de conexión con el servidor");
+        btn.innerText = textoOriginal;
     }
-
-    console.log("Riego manual activado");
-
-    let message = new Paho.MQTT.Message(mensaje);
-    message.destinationName = CONFIG.TOPIC_BOMBA;
-
-    client.send(message);
 }
 
 function editar(){
@@ -96,14 +116,13 @@ function cancelarEdit(){
     document.getElementById("horario-editar").style.display = "none";
 }
 
-function guardarCambios(){
+async function guardarCambios(){
     const inicio = document.getElementById("inicio").value;
     const fin = document.getElementById("fin").value;
 
     const checkboxes = document.querySelectorAll('.chk-dia:checked');
     const diasSeleccionados = [];
 
-    //lista numérica
     checkboxes.forEach((checkbox) => {
         diasSeleccionados.push(parseInt(checkbox.value));
     });
@@ -113,20 +132,38 @@ function guardarCambios(){
         return;
     }
 
+    const pass = prompt("Contraseña:");
+    if(!pass) return;
+
     const nuevaConfig = {
         dias: diasSeleccionados,
         inicio: inicio,
         fin: fin
     };
 
-    const jsonString = JSON.stringify(nuevaConfig);
-    const message = new Paho.MQTT.Message(jsonString);
-    message.destinationName = CONFIG.TOPIC_CONFIG;
-    message.retained = true;
-    client.send(message);
-    console.log("Horario enviado:", jsonString);
-    alert("Horario guardado correctamente");
-    cancelarEdit();
+    try {
+        const response = await fetch('/api/control', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                accion: 'GUARDAR_CONFIG', 
+                payload: nuevaConfig,
+                password: pass
+            })
+        });
+
+        if(response.ok){
+            alert("Horario guardado correctamente");
+            cancelarEdit();
+        } else {
+            const data = await response.json();
+            alert("Error: " + data.error);
+        }
+
+    } catch(e){
+        console.error(e);
+        alert("Error al intentar guardar");
+    }
 }
 
 window.onload = function(){
